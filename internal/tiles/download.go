@@ -201,6 +201,9 @@ func (d *Downloader) Fetch(ctx context.Context, url string) TileResult {
 		if len(body) <= 100 {
 			return Failure(contract.FailureInvalidContent, fmt.Sprintf("内容长度 %d 字节", len(body)), url, statusPtr)
 		}
+		if !isImageMagic(body) {
+			return Failure(contract.FailureInvalidContent, "文件头不是 PNG/JPEG/GIF", url, statusPtr)
+		}
 		return Success(body, url)
 	}
 	return last
@@ -295,6 +298,29 @@ func sleepContext(ctx context.Context, duration time.Duration) bool {
 	case <-timer.C:
 		return true
 	}
+}
+
+// isImageMagic 校验常见图片文件头。
+//
+// Args:
+//
+//	content: 响应字节。
+//
+// Returns:
+//
+//	True 表示 PNG、JPEG 或 GIF。
+func isImageMagic(content []byte) bool {
+	if len(content) >= 8 && content[0] == 0x89 && content[1] == 0x50 && content[2] == 0x4e && content[3] == 0x47 &&
+		content[4] == 0x0d && content[5] == 0x0a && content[6] == 0x1a && content[7] == 0x0a {
+		return true
+	}
+	if len(content) >= 3 && content[0] == 0xff && content[1] == 0xd8 && content[2] == 0xff {
+		return true
+	}
+	if len(content) >= 6 && (string(content[:6]) == "GIF87a" || string(content[:6]) == "GIF89a") {
+		return true
+	}
+	return false
 }
 
 // classifyError 把网络异常映射为失败分类。

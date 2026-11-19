@@ -15,13 +15,14 @@ import (
 	"github.com/eryieryiya/tiffgetter-go/internal/contract"
 )
 
-// tileBytes 返回满足最小长度要求的伪瓦片内容。
+// tileBytes 返回满足最小长度要求且带 PNG 文件头的瓦片内容。
 //
 // Returns:
 //
 //	字节内容。
 func tileBytes() []byte {
-	return bytes.Repeat([]byte{0x89, 0x50, 0x4e, 0x47}, 40)
+	header := []byte{0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a}
+	return append(header, bytes.Repeat([]byte{0x00}, 152)...)
 }
 
 // imageHandler 返回图片响应。

@@ -12,13 +12,14 @@ import (
 	"github.com/eryieryiya/tiffgetter-go/internal/contract"
 )
 
-// imageBody 返回超过最小长度阈值的伪 PNG 字节。
+// imageBody 返回超过最小长度阈值且带 PNG 文件头的字节。
 //
 // Returns:
 //
 //	字节内容。
 func imageBody() []byte {
-	return bytes.Repeat([]byte{0x89, 0x50, 0x4e, 0x47}, 40)
+	header := []byte{0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a}
+	return append(header, bytes.Repeat([]byte{0x00}, 152)...)
 }
 
 // newTestDownloader 构造快速重试的下载器。
@@ -47,7 +48,7 @@ func TestFetchSuccess(t *testing.T) {
 	}))
 	defer server.Close()
 	result := newTestDownloader(server).Fetch(context.Background(), server.URL)
-	if !result.OK || len(result.Content) != 160 {
+	if !result.OK || len(result.Content) != len(imageBody()) {
 		t.Fatalf("下载失败: %+v", result)
 	}
 }
@@ -148,6 +149,19 @@ func TestFetchInvalidContentType(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		writer.Header().Set("Content-Type", "text/html")
 		writer.Write(imageBody())
+	}))
+	defer server.Close()
+	result := newTestDownloader(server).Fetch(context.Background(), server.URL)
+	if result.Kind != contract.FailureInvalidContent {
+		t.Fatalf("应为 invalid_content: %+v", result)
+	}
+}
+
+// TestFetchInvalidMagic 校验图片文件头无效。
+func TestFetchInvalidMagic(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		writer.Header().Set("Content-Type", "image/png")
+		writer.Write(bytes.Repeat([]byte("<html>"), 40))
 	}))
 	defer server.Close()
 	result := newTestDownloader(server).Fetch(context.Background(), server.URL)
