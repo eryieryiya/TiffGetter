@@ -490,6 +490,9 @@ func TestExecutorCancelled(t *testing.T) {
 	if len(result.Items) != 0 {
 		t.Fatalf("取消后不应有结果项: %d", len(result.Items))
 	}
+	if result.Items == nil {
+		t.Fatalf("取消结果 items 应为空数组而非 null")
+	}
 }
 
 // TestExecutorIncompleteTiles 校验瓦片缺失分类。

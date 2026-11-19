@@ -145,6 +145,9 @@ func (e *Executor) Run(ctx context.Context, request *contract.FetchRequest) *con
 	} else {
 		items = e.runBatch(ctx, em, info, request, effectiveZoom, outputRoot)
 	}
+	if items == nil {
+		items = []contract.ItemResult{}
+	}
 
 	cancelled := ctx.Err() != nil
 	status, exitCode := contract.ComputeStatus(items, cancelled)
