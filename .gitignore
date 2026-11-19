@@ -1,0 +1,21 @@
+# 构建产物
+/tiffgetter.exe
+/tiffgetter
+/dist/
+/bin/
+
+# 运行输出与缓存
+/data/
+*.log
+
+# 编辑器
+.idea/
+.vscode/
+*.swp
+
+# 系统文件
+Thumbs.db
+.DS_Store
+
+# 测试临时目录
+temp_tiles_*/
