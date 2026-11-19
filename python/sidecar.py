@@ -6,7 +6,9 @@
 import os
 import sys
 
-DEFAULT_CONTRACT_PATH = r'D:\CodePool\TiffGetter-Contract'
+DEFAULT_CONTRACT_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), '..', '..', 'TiffGetter-Contract')
+)
 
 
 def contract_path() -> str:
