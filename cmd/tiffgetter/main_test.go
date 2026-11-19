@@ -198,7 +198,7 @@ func TestRunFetchCLI(t *testing.T) {
 	root := t.TempDir()
 	request.Output.Root = &root
 	var stdout bytes.Buffer
-	code := runFetch(request, true, factory, nil, &stdout)
+	code := runFetch(context.Background(), request, true, factory, nil, &stdout)
 	if code != contract.ExitSuccess {
 		t.Fatalf("退出码错误: %d\n%s", code, stdout.String())
 	}
@@ -252,7 +252,7 @@ func TestRunFetchWithoutEvents(t *testing.T) {
 	root := t.TempDir()
 	request.Output.Root = &root
 	var stdout bytes.Buffer
-	code := runFetch(request, false, factory, nil, &stdout)
+	code := runFetch(context.Background(), request, false, factory, nil, &stdout)
 	if code != contract.ExitSuccess {
 		t.Fatalf("退出码错误: %d\n%s", code, stdout.String())
 	}
@@ -274,7 +274,7 @@ func TestRunFetchValidationExitCode(t *testing.T) {
 	request := loadFixtureRequest(t)
 	request.Options.Zoom = 30
 	var stdout bytes.Buffer
-	code := runFetch(request, false, nil, nil, &stdout)
+	code := runFetch(context.Background(), request, false, nil, nil, &stdout)
 	if code != contract.ExitParamError {
 		t.Fatalf("退出码错误: %d", code)
 	}
@@ -358,7 +358,7 @@ func TestStartSidecarNotRequired(t *testing.T) {
 	root := t.TempDir()
 	request.Output.Root = &root
 	var stdout bytes.Buffer
-	code := runFetch(request, false, factory, nil, &stdout)
+	code := runFetch(context.Background(), request, false, factory, nil, &stdout)
 	if code != contract.ExitSuccess {
 		t.Fatalf("无 sidecar 时原生源应成功: %d", code)
 	}
@@ -385,7 +385,7 @@ func TestFetchDurationGuard(t *testing.T) {
 	root := t.TempDir()
 	request.Output.Root = &root
 	var stdout bytes.Buffer
-	if code := runFetch(request, false, factory, nil, &stdout); code != contract.ExitSuccess {
+	if code := runFetch(context.Background(), request, false, factory, nil, &stdout); code != contract.ExitSuccess {
 		t.Fatalf("运行失败: %d", code)
 	}
 	if time.Since(started) > 30*time.Second {

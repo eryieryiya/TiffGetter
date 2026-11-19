@@ -25,6 +25,7 @@ type Options struct {
 	SourceFactory      SourceFactory
 	Geo                *geo.Client
 	EventSink          func(contract.Event)
+	StartupWarnings    []string
 	OutputRoot         string
 	TempRoot           string
 	ReleaseInterval    time.Duration
@@ -106,6 +107,9 @@ func (e *Executor) Run(ctx context.Context, request *contract.FetchRequest) *con
 	now := e.opts.Now
 	startedAt := now().UTC().Format(time.RFC3339Nano)
 	em := newEmitter(request.RequestID, e.opts.EventSink, now)
+	for _, warning := range e.opts.StartupWarnings {
+		em.logEvent("WARNING", warning)
+	}
 
 	info, known := sources.Info(request.Source)
 	if !known {
@@ -235,6 +239,19 @@ func (e *Executor) invalidResult(em *emitter, request *contract.FetchRequest, st
 		Items:         []contract.ItemResult{},
 		Diagnostics:   diagnostics,
 	}
+}
+
+// OutputRoot 返回请求的输出根目录。
+//
+// Args:
+//
+//	request: 请求。
+//
+// Returns:
+//
+//	输出根目录。
+func (e *Executor) OutputRoot(request *contract.FetchRequest) string {
+	return e.resolveOutputRoot(request)
 }
 
 // resolveOutputRoot 返回请求的输出根目录。
