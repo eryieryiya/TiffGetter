@@ -6,7 +6,7 @@
     "dev": "mygo dev",
     "dev:ios": "mygo dev -platform ios",
     "dev:android": "mygo dev -platform android",
-    "build": "mygo build",
+    "build": "bun scripts/build.ts",
     "generate": "mygo generate",
     "dev:web": "vite",
     "build:web": "tsc --noEmit && vite build",

@@ -75,6 +75,12 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: go test ./...
       - run: go vet ./...
+      - name: Seed a local Python cache
+        shell: pwsh
+        run: |
+          $cache = '../../python/tiffgetter/__pycache__'
+          New-Item -Path $cache -ItemType Directory -Force | Out-Null
+          Set-Content -LiteralPath "$cache/local.pyc" -Value 'local build cache'
       - run: bun run build -skip-installer
       - name: Check bundled files
         shell: pwsh
@@ -83,4 +89,7 @@ jobs:
             if (-not (Test-Path -LiteralPath "build/windows-amd64/$path" -PathType Leaf)) {
               throw "Missing desktop bundle file $path"
             }
+          }
+          if (Test-Path -LiteralPath 'build/windows-amd64/python/tiffgetter/__pycache__') {
+            throw 'Desktop bundle includes a local Python cache'
           }

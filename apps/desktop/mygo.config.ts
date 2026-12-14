@@ -1,5 +1,7 @@
 import { defineConfig } from "mygo-cli";
 
+const pythonResource = process.env.TIFFGETTER_BUILD_PYTHON;
+
 export default defineConfig({
   name: "TiffGetter-MyGo",
   identifier: "com.tiffgetter.mygo",
@@ -12,7 +14,7 @@ export default defineConfig({
   frontendDist: "dist",
   bindings: "src/mygo.ts",
   out: "build",
-  resources: ["../../python"],
+  resources: pythonResource ? [pythonResource] : [],
   // Phones: `mygo dev -platform ios` and `-platform android` run the app on a
   // simulator, an emulator or a device (`mygo devices` lists them, and
   // `mygo doctor` tells what is missing). What devices and stores need:
