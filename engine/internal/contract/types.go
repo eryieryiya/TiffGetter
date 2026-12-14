@@ -1,6 +1,6 @@
 // Package contract 定义 TiffGetter v1 契约类型、失败分类与退出码。
 //
-// 字段名与 TiffGetter-Contract/contract/v1 的 JSON Schema 完全一致。
+// 字段名与 仓库根目录 contract/v1 的 JSON Schema 完全一致。
 package contract
 
 // SchemaVersion 是当前契约版本。

@@ -176,17 +176,21 @@ func (e *Executor) sidecar() (*geo.Client, error) {
 	if e.sidecarErr != nil {
 		return nil, e.sidecarErr
 	}
-	sidecarConfig := geo.Config{Python: e.cfg.PythonPath}
-	if e.cfg.ContractPath != "" {
-		sidecarConfig.Env = []string{"TIFFGETTER_CONTRACT_PATH=" + e.cfg.ContractPath}
-	}
-	client, err := geo.Start(sidecarConfig)
+	client, err := geo.Start(geo.Config{
+		Python:       e.cfg.PythonPath,
+		ContractPath: e.cfg.ContractPath,
+	})
 	if err != nil {
 		e.sidecarErr = err
 		return nil, err
 	}
 	e.client = client
 	return client, nil
+}
+
+// ResolveContractPath 返回配置指定、随程序分发或位于仓库内的 Python 包目录。
+func ResolveContractPath() string {
+	return geo.ResolveContractPath()
 }
 
 // Manager 管理同一时刻唯一运行的任务。

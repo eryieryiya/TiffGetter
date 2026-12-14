@@ -1,8 +1,8 @@
 # TiffGetter-MyGo
 
-TiffGetter 四项目重构中的方案 C：使用 [MyGo](https://mygo.egoist.dev/) 的
+TiffGetter 使用 [MyGo](https://mygo.egoist.dev/) 的
 **WebView 前端模式**构建桌面客户端，复用方案 B
-`TiffGetter-Go` 的 Go 采集内核与 Python sidecar。
+[Go 采集内核](../../engine/)与 [Python sidecar](../../python/)。
 
 - 桌面壳：`github.com/egoist/mygo v0.10.0`
 - 前端：Vite + TypeScript + Leaflet（不使用 React）
@@ -18,56 +18,30 @@ TiffGetter 四项目重构中的方案 C：使用 [MyGo](https://mygo.egoist.dev
 | Bun | 1.3+（安装前端依赖、运行 Vite 与 MyGo CLI） |
 | WebView2 | Windows 10/11 的 WebView2 Runtime（Windows 11 自带） |
 | Python | 3.10+；sidecar 需要 `requests`、`Pillow`、`numpy`、`psutil`、`pyshp`、`pyproj`，`rasterio` 可选 |
-| 方案 B | 与本项目平级：`D:\CodePool\TiffGetter-Go` |
 
-首次下载 Go 工具链时需要校验和数据库。若本机设置了 `GOSUMDB=off`，请先执行：
-
-```powershell
-go env -w GOSUMDB=sum.golang.org
-go env -w GOTOOLCHAIN=auto
-```
-
-`mygo doctor` 应显示 Go、Bun、WebView2 均可用：
+从主仓库进入 `apps/desktop/`。Go 模块通过仓库内的 `../../engine` 解析本地依赖。
 
 ```powershell
+python -m pip install "../../python[geotiff]"
+bun install --frozen-lockfile
 bunx mygo doctor
 ```
-
-## 依赖方案 B
-
-`go.mod` 使用本地 `replace`：
-
-```text
-require github.com/eryieryiya/tiffgetter-go v0.0.0
-
-replace github.com/eryieryiya/tiffgetter-go => ../TiffGetter-Go
-```
-
-因此 `TiffGetter-MyGo` 与 `TiffGetter-Go` 必须是同级目录。若 B 的路径不同，修改
-`go.mod` 的 `replace` 即可。
 
 ## 环境变量
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
 | `TIFFGETTER_PYTHON` | `python` | Python 解释器，用于 sidecar（SHP 解析、GeoTIFF、Google） |
-| `TIFFGETTER_CONTRACT_PATH` | 自动解析 | `TiffGetter-Contract` 根目录；未设置时依次尝试可执行文件与当前目录的平级位置 |
+| `TIFFGETTER_CONTRACT_PATH` | 自动定位 | 优先设置为包含 `tiffgetter/` 的目录。默认查找随程序分发的 `python/` 或仓库内的 `python/` |
 | `TIFFGETTER_OUTPUT_ROOT` | `<当前目录>/data/output` | 执行器默认输出根；界面中的输出目录仍可单独指定 |
 | `TIFFGETTER_SETTINGS_PATH` | `%AppData%\TiffGetter-MyGo\settings.json` | 界面设置持久化文件 |
 
-程序不硬编码任何用户绝对路径。Python 解释器与契约路径只通过上述环境变量传入。
-
-`python/sidecar.py` 是 20 行的本地适配器：把 `TIFFGETTER_CONTRACT_PATH` 加入
-`sys.path` 后调用 `tiffgetter.sidecar.serve()`。`TiffGetter-Go` 的 sidecar 客户端
-按 `python/sidecar.py` 查找脚本，因此该文件随项目提供；`mygo.config.ts` 的
-`resources` 会在构建时把它复制到可执行文件旁。sidecar 的协议与业务逻辑仍在
-`TiffGetter-Contract` 与 `TiffGetter-Go`，本项目不复制任何采集实现。
+打包时随程序分发 Python 源码。运行机器需要 Python 及其运行依赖，
+安装了 rasterio 时可以输出 GeoTIFF。
 
 ## 开发与运行
 
 ```powershell
-cd D:\CodePool\TiffGetter-MyGo
-bun install
 bun run dev          # 启动 Vite 开发服务器与 MyGo 桌面窗口
 ```
 
@@ -144,7 +118,6 @@ index.html         三页工作区、结果、日志、弹窗
 src/main.ts        Vite + TypeScript + Leaflet 前端逻辑
 src/mygo.ts        mygo generate 生成的类型化客户端
 src/style.css      8 套主题变量与布局
-python/sidecar.py  TiffGetter-Contract 的 sidecar 薄适配器
 mygo.config.ts     MyGo 开发/构建配置
 ```
 

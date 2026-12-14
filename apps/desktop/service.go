@@ -42,7 +42,7 @@ func ConfigFromEnv() AppConfig {
 		settingsPath = defaultSettingsPath()
 	}
 	pythonPath := resolvePythonPath()
-	contractPath := resolveContractPath()
+	contractPath := tg.ResolveContractPath()
 	return AppConfig{
 		PythonPath:   pythonPath,
 		ContractPath: contractPath,
@@ -105,41 +105,6 @@ func resolvePythonPath() string {
 		return fallback
 	}
 	return "python"
-}
-
-// resolveContractPath 解析 TiffGetter-Contract 根目录。
-//
-// Returns:
-//
-//	优先使用环境变量；否则依次尝试可执行文件与当前目录的平级位置。
-func resolveContractPath() string {
-	if configured := os.Getenv("TIFFGETTER_CONTRACT_PATH"); configured != "" {
-		return configured
-	}
-	candidates := make([]string, 0, 4)
-	if exe, err := os.Executable(); err == nil {
-		exeDir := filepath.Dir(exe)
-		candidates = append(candidates,
-			filepath.Join(exeDir, "..", "..", "..", "TiffGetter-Contract"),
-			filepath.Join(exeDir, "..", "..", "TiffGetter-Contract"),
-		)
-	}
-	if wd, err := os.Getwd(); err == nil {
-		candidates = append(candidates,
-			filepath.Join(wd, "..", "TiffGetter-Contract"),
-			filepath.Join(wd, "..", "..", "TiffGetter-Contract"),
-		)
-	}
-	for _, candidate := range candidates {
-		abs, err := filepath.Abs(candidate)
-		if err != nil {
-			continue
-		}
-		if info, err := os.Stat(abs); err == nil && info.IsDir() {
-			return abs
-		}
-	}
-	return filepath.Join("..", "TiffGetter-Contract")
 }
 
 // PreflightInfo 是运行前预检结果。

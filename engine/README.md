@@ -1,8 +1,6 @@
 # TiffGetter-Go
 
-TiffGetter 四项目重构中的 Go 采集执行器（方案 B：Go 采集内核 + Python sidecar）。
-本阶段实现采集内核、CLI、HTTP API/SSE 与公共 Go 门面；Web UI 与 MyGo/Web
-项目由后续项目补上。
+TiffGetter 的 Go 采集执行器、CLI、HTTP API/SSE 与公共 Go 门面。 [桌面端](../apps/desktop/)与 [Web 端](../apps/web/)共用此模块。
 
 模块：`github.com/eryieryiya/tiffgetter-go`
 
@@ -18,8 +16,8 @@ internal/executor/     单点/批量编排、去重、输出、metadata、diagno
 internal/geo/          Python sidecar 客户端（stdin/stdout JSON 行）
 internal/jobs/         单并发任务模型、事件缓冲、SSE 订阅与取消
 internal/api/          HTTP API 与 SSE 端点
-python/sidecar.py      调用 TiffGetter-Contract 的薄适配器
-contract/v1/           与 TiffGetter-Contract 一致的 JSON Schema 镜像
+../python/            Python 库与 sidecar
+../contract/v1/       Go 与 Python 共用的 JSON Schema
 testdata/              离线 fixture 与 golden
 ```
 
@@ -128,12 +126,12 @@ mgr := tg.NewManager(ex)
 handler := tg.NewAPI(mgr, tg.APIConfig{OutputRoot: "D:/out"})
 ```
 
-本地项目使用 `replace` 指向本模块：
+仓库内两种客户端使用 `replace` 指向本模块：
 
 ```text
 require github.com/eryieryiya/tiffgetter-go v0.0.0
 
-replace github.com/eryieryiya/tiffgetter-go => ../TiffGetter-Go
+replace github.com/eryieryiya/tiffgetter-go => ../../engine
 ```
 
 门面导出：`SourceInfo`、`FetchRequest`、`FetchResult`、`FetchOptions`、
@@ -145,14 +143,15 @@ replace github.com/eryieryiya/tiffgetter-go => ../TiffGetter-Go
 
 ## Python sidecar
 
-`python/sidecar.py` 会把契约项目加入 `sys.path` 并运行
-`tiffgetter.sidecar.serve`，协议为 stdin/stdout 上的 JSON 行。
+执行器启动 [Python sidecar](../python/tiffgetter/sidecar.py)，通过 stdin/stdout 交换 JSON 行。
+在 `engine/` 安装 Python 依赖：
 
-可用环境变量：
+```powershell
+python -m pip install "../python[geotiff]"
+```
 
-- `TIFFGETTER_PYTHON`：Python 解释器路径，默认 `python`。
-- `TIFFGETTER_CONTRACT_PATH`：TiffGetter-Contract 根目录，默认
-  `D:\CodePool\TiffGetter-Contract`。
+- `TIFFGETTER_PYTHON` 指定 Python 解释器，默认 `python`。
+- `TIFFGETTER_CONTRACT_PATH` 指定包含 `tiffgetter/` 的目录。默认从可执行文件位置及工作目录向上查找仓库内或随程序分发的 `python/`。
 
 Go 客户端启动时会先调用 `health`，校验 `status=ok` 且 `schema_version=1.0`；
 失败会返回明确错误。Sidecar 不可用时：
@@ -178,7 +177,7 @@ gofmt -l .
 竞态检测需要 CGO。Windows 本机若无 C 编译器，可在 WSL 中执行：
 
 ```powershell
-wsl -d Ubuntu -- bash -lc "cd /mnt/d/CodePool/TiffGetter-Go && CGO_ENABLED=1 go test -race ./..."
+wsl -d Ubuntu -- bash -lc "cd /mnt/d/CodePool/TiffGetter/engine && CGO_ENABLED=1 go test -race ./..."
 ```
 
 ## 与项目 A（Python）的一致性
@@ -196,7 +195,6 @@ wsl -d Ubuntu -- bash -lc "cd /mnt/d/CodePool/TiffGetter-Go && CGO_ENABLED=1 go 
 - dHash 重采样实现不同（Go 区域平均 vs Pillow LANCZOS），只保证阈值语义一致。
 - Go 版本对纯色图做整数灰度量化，保证相同尺寸/不同尺寸下哈希稳定。
 
-## 本阶段未实现
+## 执行器边界
 
-- `TiffGetter-MyGo`、`TiffGetter-Web` 与 Web UI 本身。
 - API 认证与鉴权；`serve` 默认只监听本机回环地址。

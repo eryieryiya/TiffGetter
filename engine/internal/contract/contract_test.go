@@ -14,7 +14,7 @@ import (
 //
 //	绝对或相对路径。
 func contractDir() string {
-	return filepath.Join("..", "..", "contract", "v1")
+	return filepath.Join("..", "..", "..", "contract", "v1")
 }
 
 // testdataDir 返回 fixture 目录。

@@ -13,4 +13,4 @@ require (
 	golang.org/x/text v0.43.0 // indirect
 )
 
-replace github.com/eryieryiya/tiffgetter-go => ../TiffGetter-Go
+replace github.com/eryieryiya/tiffgetter-go => ../../engine

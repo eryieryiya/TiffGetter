@@ -1,7 +1,7 @@
 # TiffGetter-Web
 
-TiffGetter 四项目重构中的方案 D：全栈 Web Demo。Go 后端复用
-`TiffGetter-Go`（方案 B）的 `/api/v1` 路由与采集执行器，前端使用
+TiffGetter 的本地 Web 应用。Go 后端复用
+[Go 采集内核](../../engine/)的 `/api/v1` 路由与采集执行器，前端使用
 React + Vite + TypeScript + Leaflet，覆盖当前桌面版的单点、批量、清理、
 结果下载、失败详情、主题与设置持久化功能。
 
@@ -13,7 +13,6 @@ React + Vite + TypeScript + Leaflet，覆盖当前桌面版的单点、批量、
 ```text
 cmd/server/             Go HTTP 服务入口
 internal/server/        Web 适配层：静态文件、CORS、预检、输出子目录、清理包装
-python/sidecar.py       TiffGetter-Contract 的 sidecar 薄适配器
 web/                    React + Vite + TypeScript + Leaflet 前端
 web/dist/               前端构建产物（由 bun run build 生成，不提交）
 README.md
@@ -21,25 +20,13 @@ LICENSE
 .gitignore
 ```
 
-Go 模块通过本地 `replace` 引用方案 B：
-
-```text
-require github.com/eryieryiya/tiffgetter-go v0.0.0
-replace github.com/eryieryiya/tiffgetter-go => ../TiffGetter-Go
-```
-
-只导入 B 的根包 `github.com/eryieryiya/tiffgetter-go`，不复制
-`sources`、`tiles`、`executor` 实现。
+Go 模块通过仓库内的 `../../engine` 解析本地依赖。
 
 ## 环境要求
 
 - Go 1.25+。
 - Bun 1.3+（安装前端依赖与构建）。
-- Python 3.10+，sidecar 依赖 `requests`、`Pillow`、`numpy`、`psutil`、
-  `pyshp`、`pyproj`；`rasterio` 可选，缺失时仅输出 PNG。
-- 同级目录存在：
-  - `../TiffGetter-Go`（Go 采集内核）。
-  - `../TiffGetter-Contract`（Python 契约与 sidecar）。
+- Python 3.10+，用于 SHP、GeoTIFF 和 Google 数据源。在 `apps/web/` 执行 `python -m pip install "../../python[geotiff]"` 安装依赖。
 
 ## 环境变量
 
@@ -48,7 +35,7 @@ replace github.com/eryieryiya/tiffgetter-go => ../TiffGetter-Go
 | `TIFFGETTER_ADDR` | `127.0.0.1:8080` | HTTP 监听地址；默认只绑定回环地址 |
 | `TIFFGETTER_OUTPUT_ROOT` | `./data/output` | 输出根目录，会解析为绝对路径 |
 | `TIFFGETTER_PYTHON` | `python` | Python 解释器路径或命令 |
-| `TIFFGETTER_CONTRACT_PATH` | `../TiffGetter-Contract` | TiffGetter-Contract 根目录 |
+| `TIFFGETTER_CONTRACT_PATH` | 自动定位 | 可指定包含 `tiffgetter/` 的目录，默认查找仓库内的 `python/` |
 | `TIFFGETTER_WEB_DIST` | `web/dist` | 前端构建产物目录 |
 
 示例：
@@ -71,7 +58,7 @@ go run ./cmd/server
 
 ```powershell
 cd web
-bun install
+bun install --frozen-lockfile
 bun run dev
 ```
 
@@ -79,13 +66,13 @@ bun run dev
 `http://127.0.0.1:8080`；后端仅为 `http://127.0.0.1:5173` 与
 `http://localhost:5173` 追加开发 CORS 头。
 
-sidecar 脚本按后端工作目录查找 `python/sidecar.py`，因此请从项目根目录
-启动后端。
+从 `apps/web/` 启动后端，以便使用默认的输出及前端构建路径。
 
 ## 构建与运行
 
 ```powershell
 cd web
+bun install --frozen-lockfile
 bun run build
 
 cd ..

@@ -22,7 +22,7 @@ result = client.fetch(FetchRequest(source="wayback", points=[Point("p1", "Tokyo"
 print(result.status, result.exit_code, len(result.items))
 ```
 
-请求/结果/事件契约位于 `contract/v1/`，`schema_version` 固定为 `"1.0"`。事件通过 `on_event` 回调或 `EventSink` 流出，类型为 `log`、`progress`、`date_result`、`coordinate_result`、`run_summary`。`CancelToken` 支持协作式取消。
+请求/结果/事件契约位于 [`contract/v1/`](../contract/v1/)，`schema_version` 固定为 `"1.0"`。事件通过 `on_event` 回调或 `EventSink` 流出，类型为 `log`、`progress`、`date_result`、`coordinate_result`、`run_summary`。`CancelToken` 支持协作式取消。
 
 ## 测试
 

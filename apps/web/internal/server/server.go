@@ -114,8 +114,10 @@ func (h *handler) preflight(w http.ResponseWriter, r *http.Request) {
 		python.Rasterio = rasterioAvailable(h.cfg.PythonPath)
 	}
 	contractPath := h.cfg.ContractPath
-	if absolute, err := filepath.Abs(h.cfg.ContractPath); err == nil {
-		contractPath = absolute
+	if contractPath != "" {
+		if absolute, err := filepath.Abs(contractPath); err == nil {
+			contractPath = absolute
+		}
 	}
 	contract := contractStatus{Path: contractPath, Available: contractAvailable(contractPath)}
 	proxy := readProxy()
@@ -570,8 +572,11 @@ func rasterioAvailable(python string) bool {
 //
 //	True 表示包含 tiffgetter 包。
 func contractAvailable(root string) bool {
-	info, err := os.Stat(filepath.Join(root, "tiffgetter"))
-	return err == nil && info.IsDir()
+	if root == "" {
+		return false
+	}
+	info, err := os.Stat(filepath.Join(root, "tiffgetter", "sidecar.py"))
+	return err == nil && info.Mode().IsRegular()
 }
 
 // readProxy 读取代理环境变量名称。

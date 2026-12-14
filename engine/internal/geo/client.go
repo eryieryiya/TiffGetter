@@ -23,9 +23,8 @@ var ErrUnavailable = errors.New("Python sidecar 不可用")
 
 // Config 是 sidecar 启动配置。
 type Config struct {
-	Python     string
-	ScriptPath string
-	Env        []string
+	Python       string
+	ContractPath string
 }
 
 // Health 是 sidecar 健康状态。
@@ -133,14 +132,14 @@ func Start(cfg Config) (*Client, error) {
 	if python == "" {
 		python = "python"
 	}
-	script := cfg.ScriptPath
-	if script == "" {
-		script = findDefaultScript()
+	contractPath := cfg.ContractPath
+	if contractPath == "" {
+		contractPath = ResolveContractPath()
 	}
-	if script == "" {
-		return nil, fmt.Errorf("%w: 找不到 python/sidecar.py", ErrUnavailable)
+	if contractPath == "" {
+		return nil, fmt.Errorf("%w: 找不到 TiffGetter Python 包，请设置 TIFFGETTER_CONTRACT_PATH", ErrUnavailable)
 	}
-	transport, err := startProcess(python, script, cfg.Env)
+	transport, err := startProcess(python, contractPath)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
@@ -157,32 +156,35 @@ func Start(cfg Config) (*Client, error) {
 	return client, nil
 }
 
-// findDefaultScript 在常见位置查找 python/sidecar.py。
-//
-// Returns:
-//
-//	脚本绝对路径；找不到时返回空字符串。
-func findDefaultScript() string {
-	candidates := make([]string, 0, 4)
-	if cwd, err := os.Getwd(); err == nil {
-		candidates = append(candidates, filepath.Join(cwd, "python", "sidecar.py"))
-		candidates = append(candidates, filepath.Join(cwd, "..", "python", "sidecar.py"))
+// ResolveContractPath 返回环境变量指定的路径，或从程序和工作目录定位 Python 包。
+func ResolveContractPath() string {
+	if configured := os.Getenv("TIFFGETTER_CONTRACT_PATH"); configured != "" {
+		return configured
 	}
 	if executable, err := os.Executable(); err == nil {
-		dir := filepath.Dir(executable)
-		candidates = append(candidates, filepath.Join(dir, "python", "sidecar.py"))
-		candidates = append(candidates, filepath.Join(dir, "..", "python", "sidecar.py"))
-	}
-	for _, candidate := range candidates {
-		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
-			absolute, err := filepath.Abs(candidate)
-			if err == nil {
-				return absolute
-			}
-			return candidate
+		if path := findContractPath(filepath.Dir(executable)); path != "" {
+			return path
 		}
 	}
+	if cwd, err := os.Getwd(); err == nil {
+		return findContractPath(cwd)
+	}
 	return ""
+}
+
+// findContractPath searches parent directories for the workspace or bundled Python package.
+func findContractPath(dir string) string {
+	for {
+		candidate := filepath.Join(dir, "python")
+		if info, err := os.Stat(filepath.Join(candidate, "tiffgetter", "sidecar.py")); err == nil && info.Mode().IsRegular() {
+			return candidate
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return ""
+		}
+		dir = parent
+	}
 }
 
 // Close 关闭 sidecar 进程。
@@ -392,20 +394,10 @@ type processTransport struct {
 	mu      sync.Mutex
 }
 
-// startProcess 启动 sidecar 子进程。
-//
-// Args:
-//
-//	python: Python 解释器。
-//	script: sidecar 脚本路径。
-//	extraEnv: 追加环境变量。
-//
-// Returns:
-//
-//	(Transport, error)。
-func startProcess(python string, script string, extraEnv []string) (Transport, error) {
-	command := exec.Command(python, script)
-	command.Env = append(os.Environ(), extraEnv...)
+// startProcess 启动 sidecar，并优先从指定目录导入，避免加载原版的同名模块。
+func startProcess(python, contractPath string) (Transport, error) {
+	const launcher = "import sys; sys.path.insert(0, sys.argv[1]); from tiffgetter.sidecar import serve; serve()"
+	command := exec.Command(python, "-c", launcher, contractPath)
 	stdin, err := command.StdinPipe()
 	if err != nil {
 		return nil, err

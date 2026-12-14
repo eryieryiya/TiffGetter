@@ -16,7 +16,7 @@ from tiffgetter import (
     Point,
 )
 
-CONTRACT_DIR = Path(__file__).resolve().parents[1] / "contract" / "v1"
+CONTRACT_DIR = Path(__file__).resolve().parents[2] / "contract" / "v1"
 
 SCHEMA_FILES = [
     "fetch_request.schema.json",

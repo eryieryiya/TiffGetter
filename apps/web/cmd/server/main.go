@@ -36,7 +36,7 @@ func run() error {
 	addr := envOrDefault("TIFFGETTER_ADDR", "127.0.0.1:8080")
 	outputRoot := envOrDefault("TIFFGETTER_OUTPUT_ROOT", filepath.Join("data", "output"))
 	pythonPath := envOrDefault("TIFFGETTER_PYTHON", "python")
-	contractPath := envOrDefault("TIFFGETTER_CONTRACT_PATH", filepath.Join("..", "TiffGetter-Contract"))
+	contractPath := tg.ResolveContractPath()
 	distDir := envOrDefault("TIFFGETTER_WEB_DIST", filepath.Join("web", "dist"))
 
 	outputAbsolute, err := filepath.Abs(outputRoot)
