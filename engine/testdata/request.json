@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "request_id": "req-golden-1",
+  "source": "wayback",
+  "points": [
+    {
+      "id": "tokyo_tower",
+      "name": "Tokyo Tower",
+      "lat": 35.6586,
+      "lon": 139.7454
+    }
+  ],
+  "options": {
+    "zoom": 17,
+    "buffer_radius_m": 500,
+    "date_start": null,
+    "date_end": null,
+    "dedup": true,
+    "coord_concurrency": 1
+  },
+  "output": {
+    "root": null,
+    "layout": "auto"
+  }
+}

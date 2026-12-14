@@ -1,0 +1,17 @@
+{
+  "fixture": "tokyo_tower",
+  "lat": 35.6586,
+  "lon": 139.7454,
+  "zoom": 17,
+  "buffer_radius_m": 500,
+  "tile_x": 116415,
+  "tile_y": 51623,
+  "canvas_width_gt": 256,
+  "canvas_height_gt": 256,
+  "dhash_threshold": 6,
+  "probe_threshold": 4,
+  "allowed_differences": [
+    "PNG 编码字节",
+    "dHash 重采样实现（Go 区域平均 vs Pillow LANCZOS）"
+  ]
+}
