@@ -1,0 +1,23 @@
+# 构建产物
+/tiffgetter-web.exe
+*.exe
+
+# 前端依赖与构建
+/web/node_modules/
+/web/dist/
+
+# 运行时输出
+/data/
+
+# 日志与缓存
+*.log
+__pycache__/
+*.pyc
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
+
+# 临时校验文件
+.verify-*.json

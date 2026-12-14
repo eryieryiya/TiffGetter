@@ -4,6 +4,29 @@
 
 支持单点下载与批量下载（CSV / SHP）；提供命令行与图形界面两种使用方式。
 
+## 下载与开发
+
+Windows 用户可在 [Releases](https://github.com/eryieryiya/TiffGetter/releases) 下载正式版。
+仓库根目录是 Python CLI 和桌面版。Go 执行器及新客户端目前作为预览组件开发。
+
+| 组件 | 用途 |
+| --- | --- |
+| [`engine/`](engine/) | Go CLI、采集执行器、HTTP API 和 SSE |
+| [`python/`](python/) | Python 客户端及 GeoTIFF、SHP、Google Earth sidecar |
+| [`contract/v1/`](contract/v1/) | 请求、结果和事件的 v1 JSON Schema |
+| [`apps/desktop/`](apps/desktop/) | MyGo Windows 桌面客户端 |
+| [`apps/web/`](apps/web/) | 本地 Web 应用 |
+
+从仓库根目录验证 Go CLI 与 Python sidecar：
+
+```powershell
+python -m pip install "./python[geotiff]"
+go -C engine run ./cmd/tiffgetter sources
+go -C engine run ./cmd/tiffgetter parse-coords --file ../test_coords.csv
+```
+
+桌面和 Web 的依赖安装、构建及运行命令见各自目录的 README。
+
 ## 功能
 
 - 输入单个坐标（经纬度），获取该点在所选数据源下的历史或当前影像
